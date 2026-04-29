@@ -1,0 +1,68 @@
+Resumo da Instalação — Airbyte 2.0 no GKE
+Cluster GKE
+Item	Valor
+Cluster	cacto-gke
+Região	southamerica-east1-a
+Projeto	cacto-492617
+Namespace	airbyte-v2
+Nodes	4 (expandido de 2 para caber os pods)
+Airbyte 2.0
+Instalado via Helm chart oficial (airbyte/airbyte, versão latest 2.0):
+
+
+helm install airbyte airbyte/airbyte \
+  --namespace airbyte-v2 \
+  --values Airbyte/helm/airbyte-values.yaml
+Pods rodando:
+
+Pod	Status
+airbyte-server	Running
+airbyte-worker	Running
+airbyte-cron	Running
+airbyte-temporal	Running
+airbyte-connector-builder-server	Running
+airbyte-workload-api-server	Running
+airbyte-workload-launcher	Running
+airbyte-db (postgres interno)	Running
+airbyte-minio (storage de logs)	Running
+airbyte-bootloader	Completed ✓
+Acesso à UI:
+
+
+kubectl port-forward deployment/airbyte-server 8080:8001 -n airbyte-v2
+# → http://localhost:8080
+PostgreSQL de Teste (test-postgres)
+Instalado via manifests Kubernetes em Airbyte/k8s/base/test-postgres/.
+PostgreSQL 15-alpine rodando dentro do próprio GKE.
+
+Item	Valor
+Host (interno GKE)	test-postgres
+Porta	5432
+Serviço	ClusterIP headless
+Databases e usuários:
+
+Database	Usuário	Senha
+source	app_src	app_src_pass
+destination	app_dst	app_dst_pass
+Configuração do Conector no Airbyte
+Ao criar Source/Destination PostgreSQL na UI:
+
+Host: test-postgres
+Port: 5432
+Source → database: source, user: app_src, senha: app_src_pass
+Destination → database: destination, user: app_dst, senha: app_dst_pass
+Arquivos do Projeto
+
+CACTU/Airbyte/
+├── helm/
+│   └── airbyte-values.yaml       ← valores Helm (recursos mínimos)
+└── k8s/base/test-postgres/
+    ├── configmap-init.yaml        ← SQL de criação dos DBs e usuários
+    ├── deployment.yaml
+    ├── pvc.yaml (5Gi)
+    └── service.yaml
+
+region           = "southamerica-east1"
+instance_name    = "airbyte-test-pg"
+app_src_password = "KQQ5qP48e8eDq8"
+app_dst_password = "LB629aKcwPUzkV"

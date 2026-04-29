@@ -1,0 +1,62 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: airbyte-bootloader
+  labels:
+    app.kubernetes.io/name: airbyte
+    app.kubernetes.io/component: bootloader
+    app.kubernetes.io/managed-by: kustomize
+  # A cada upgrade, delete o job antigo antes de aplicar:
+  #   kubectl delete job airbyte-bootloader -n airbyte
+  # Ou use o campo annotations com um hash para forçar recriação via Helm/Kustomize.
+spec:
+  backoffLimit: 3
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: airbyte
+        app.kubernetes.io/component: bootloader
+    spec:
+      serviceAccountName: airbyte-admin
+      restartPolicy: Never
+      initContainers:
+        - name: wait-for-db
+          image: postgres:13-alpine
+          command:
+            - sh
+            - -c
+            - |
+              until pg_isready -h airbyte-db -p 5432 -U docker; do
+                echo "Aguardando PostgreSQL..."; sleep 2
+              done
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+      containers:
+        - name: bootloader
+          image: airbyte/bootloader:1.0.0
+          envFrom:
+            - configMapRef:
+                name: airbyte-env
+          env:
+            - name: DATABASE_USER
+              valueFrom:
+                secretKeyRef:
+                  name: airbyte-secrets
+                  key: DATABASE_USER
+            - name: DATABASE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: airbyte-secrets
+                  key: DATABASE_PASSWORD
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi

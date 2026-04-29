@@ -1,0 +1,59 @@
+global:
+  edition: community
+
+server:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 256Mi
+
+webapp:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+
+worker:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 256Mi
+
+temporal:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+
+keycloak:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 256Mi
+
+connector-builder-server:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+
+cron:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+
+postgresql:
+  enabled: true
+  primary:
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+
+minio:
+  enabled: true
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi

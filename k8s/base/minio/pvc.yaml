@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: airbyte-minio-data
+  labels:
+    app.kubernetes.io/name: airbyte
+    app.kubernetes.io/component: minio
+    app.kubernetes.io/managed-by: kustomize
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 20Gi
+  # storageClassName é sobrescrito no overlay do GKE

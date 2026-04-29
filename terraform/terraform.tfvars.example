@@ -1,0 +1,5 @@
+project_id       = "cacto-492617"
+region           = "southamerica-east1"
+instance_name    = "airbyte-test-pg"
+app_src_password = "KQQ5qP48e8eDq8"
+app_dst_password = "LB629aKcwPUzkV"

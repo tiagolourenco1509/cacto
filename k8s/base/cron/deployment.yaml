@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: airbyte-cron
+  labels:
+    app.kubernetes.io/name: airbyte
+    app.kubernetes.io/component: cron
+    app.kubernetes.io/managed-by: kustomize
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: airbyte
+      app.kubernetes.io/component: cron
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: airbyte
+        app.kubernetes.io/component: cron
+    spec:
+      serviceAccountName: airbyte-admin
+      containers:
+        - name: cron
+          image: airbyte/cron:1.0.0
+          envFrom:
+            - configMapRef:
+                name: airbyte-env
+            - secretRef:
+                name: airbyte-secrets
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 200m
+              memory: 256Mi

@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: test-postgres
+  labels:
+    app.kubernetes.io/name: airbyte
+    app.kubernetes.io/component: test-postgres
+    app.kubernetes.io/managed-by: kustomize
+spec:
+  selector:
+    app.kubernetes.io/name: airbyte
+    app.kubernetes.io/component: test-postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432
+  clusterIP: None

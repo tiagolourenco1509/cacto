@@ -1,0 +1,115 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: airbyte-env
+  labels:
+    app.kubernetes.io/name: airbyte
+    app.kubernetes.io/managed-by: kustomize
+data:
+  # Versão — atualizar junto com as image tags no kustomization.yaml
+  AIRBYTE_VERSION: "1.0.0"
+
+  # Versão mínima de migration que o bootloader deve ter aplicado antes do server subir.
+  # Atualizar junto com AIRBYTE_VERSION a cada upgrade.
+  CONFIGS_DATABASE_MINIMUM_FLYWAY_MIGRATION_VERSION: "0.50.23.001"
+  JOBS_DATABASE_MINIMUM_FLYWAY_MIGRATION_VERSION: "0.29.15.001"
+
+  # Banco de dados
+  DATABASE_HOST: "airbyte-db"
+  DATABASE_PORT: "5432"
+  DATABASE_DB: "airbyte"
+  DATABASE_URL: "jdbc:postgresql://airbyte-db:5432/airbyte"
+  CONFIG_DATABASE_URL: "jdbc:postgresql://airbyte-db:5432/airbyte"
+
+  # Temporal
+  TEMPORAL_HOST: "airbyte-temporal:7233"
+
+  # Caminhos de workspace e configuração
+  CONFIG_ROOT: "/data"
+  WORKSPACE_ROOT: "/tmp/workspace"
+
+  # Endereços internos
+  INTERNAL_API_HOST: "airbyte-server:8001"
+  WEBAPP_URL: "http://airbyte-webapp:80"
+  CONNECTOR_BUILDER_SERVER_API_HOST: "airbyte-connector-builder-server:80"
+  CONNECTOR_BUILDER_API_HOST: "airbyte-connector-builder-server:80"
+  KEYCLOAK_INTERNAL_HOST: "airbyte-keycloak:8180"
+  KEYCLOAK_PORT: "8180"
+  KEYCLOAK_DATABASE_URL: "jdbc:postgresql://airbyte-db:5432/airbyte"
+
+  # Logs via MinIO (S3-compatible)
+  S3_LOG_BUCKET: "airbyte-dev-logs"
+  S3_LOG_BUCKET_REGION: ""
+  S3_MINIO_ENDPOINT: "http://airbyte-minio:9000"
+  S3_PATH_STYLE_ACCESS: "true"
+  GCS_LOG_BUCKET: ""
+  GOOGLE_APPLICATION_CREDENTIALS: ""
+
+  # Worker — modo Kubernetes
+  WORKER_ENVIRONMENT: "kubernetes"
+  JOB_KUBE_NAMESPACE: "airbyte-v2"
+
+  # Recursos dos pods de conector (ajustar conforme necessidade)
+  JOB_MAIN_CONTAINER_CPU_REQUEST: "100m"
+  JOB_MAIN_CONTAINER_CPU_LIMIT: "1000m"
+  JOB_MAIN_CONTAINER_MEMORY_REQUEST: "100Mi"
+  JOB_MAIN_CONTAINER_MEMORY_LIMIT: "1Gi"
+
+  # Telemetria — desabilitar em ambiente de teste se necessário
+  TRACKING_STRATEGY: "segment"
+
+  LOG_LEVEL: "INFO"
+
+  # Variáveis injetadas pelo nginx template do webapp via envsubst.
+  # Devem existir no ambiente para que o envsubst as substitua;
+  # se ausentes, ficam literais e o nginx as interpreta como variáveis desconhecidas.
+  FULLSTORY: ""
+  API_URL: "/api/v1/"
+  IS_DEMO: "false"
+  SEGMENT_WRITE_KEY: ""
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: temporal-dynamicconfig
+  labels:
+    app.kubernetes.io/name: airbyte
+    app.kubernetes.io/component: temporal
+    app.kubernetes.io/managed-by: kustomize
+data:
+  # Configuração mínima do Temporal para ambientes não-produtivos
+  development.yaml: |
+    frontend.enableClientVersionCheck:
+      - value: false
+        constraints: {}
+    history.persistenceMaxQPS:
+      - value: 3000
+        constraints: {}
+    frontend.persistenceMaxQPS:
+      - value: 3000
+        constraints: {}
+    frontend.historyMgrNumShards:
+      - value: 128
+        constraints: {}
+    frontend.throttledLogRPS:
+      - value: 20
+        constraints: {}
+    history.historyMgrNumShards:
+      - value: 128
+        constraints: {}
+    system.advancedVisibilityWritingMode:
+      - value: "off"
+        constraints: {}
+    history.defaultActivityRetryPolicy:
+      - value:
+          InitialIntervalInSeconds: 1
+          MaximumIntervalCoefficient: 100.0
+          BackoffCoefficient: 2.0
+          MaximumAttempts: 0
+    history.defaultWorkflowRetryPolicy:
+      - value:
+          InitialIntervalInSeconds: 1
+          MaximumIntervalCoefficient: 100.0
+          BackoffCoefficient: 2.0
+          MaximumAttempts: 0

@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: test-postgres-data
+  labels:
+    app.kubernetes.io/name: airbyte
+    app.kubernetes.io/component: test-postgres
+    app.kubernetes.io/managed-by: kustomize
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+  # storageClassName sobrescrito no overlay GKE

@@ -1,0 +1,55 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: airbyte-v2
+
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - secret.yaml
+  - rbac.yaml
+  - postgres/pvc.yaml
+  - postgres/deployment.yaml
+  - postgres/service.yaml
+  - minio/pvc.yaml
+  - minio/deployment.yaml
+  - minio/service.yaml
+  - temporal/deployment.yaml
+  - temporal/service.yaml
+  - bootloader/job.yaml
+  - server/deployment.yaml
+  - server/service.yaml
+  - webapp/deployment.yaml
+  - webapp/service.yaml
+  - worker/deployment.yaml
+  - connector-builder-server/deployment.yaml
+  - connector-builder-server/service.yaml
+  - cron/deployment.yaml
+  - keycloak/deployment.yaml
+  - keycloak/service.yaml
+  - test-postgres/configmap-init.yaml
+  - test-postgres/pvc.yaml
+  - test-postgres/deployment.yaml
+  - test-postgres/service.yaml
+
+# Para atualizar o Airbyte, edite apenas as tags aqui.
+# Para atualizar dependências (postgres, minio, temporal), edite os newTag abaixo.
+images:
+  - name: airbyte/server
+    newTag: 1.0.0
+  - name: airbyte/webapp
+    newTag: 1.0.0
+  - name: airbyte/worker
+    newTag: 1.0.0
+  - name: airbyte/bootloader
+    newTag: 1.0.0
+  - name: airbyte/connector-builder-server
+    newTag: 1.0.0
+  - name: airbyte/cron
+    newTag: 1.0.0
+  - name: postgres
+    newTag: "13-alpine"
+  - name: temporalio/auto-setup
+    newTag: "1.22.0"
+  - name: minio/minio
+    newTag: RELEASE.2023-11-20T22-40-07Z

@@ -1,0 +1,32 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: airbyte-webapp
+  labels:
+    app.kubernetes.io/name: airbyte
+    app.kubernetes.io/component: webapp
+    app.kubernetes.io/managed-by: kustomize
+  annotations:
+    kubernetes.io/ingress.class: "gce"
+    # Para HTTPS com cert gerenciado pelo GCP — substitua pelo seu domínio:
+    # networking.gke.io/managed-certificates: airbyte-cert
+    # kubernetes.io/ingress.allow-http: "false"
+spec:
+  # defaultBackend serve todo o tráfego para a webapp
+  defaultBackend:
+    service:
+      name: airbyte-webapp
+      port:
+        number: 80
+  rules:
+    # Substitua pelo hostname real antes de aplicar em produção.
+    # - host: airbyte.example.com
+    #   http:
+    #     paths:
+    #       - path: /
+    #         pathType: Prefix
+    #         backend:
+    #           service:
+    #             name: airbyte-webapp
+    #             port:
+    #               number: 80
